@@ -17,7 +17,7 @@ const path='/v1.0/token?grant_type=1',t=String(Date.now()),hash=crypto.createHas
 const sign=crypto.createHmac('sha256',secret).update(id+t+'GET\n'+hash+'\n\n'+path).digest('hex').toUpperCase();
 const r=await fetch(base+path,{headers:{client_id:id,t,sign,sign_method:'HMAC-SHA256'},signal:AbortSignal.timeout(8000)});
 const j=await r.json();
-if(!r.ok||!j.success||!j.result?.access_token)return res.status(502).json({message:'Tuya rechazó la autenticación. Revisa región, credenciales y permisos.'});
+if(!r.ok||!j.success||!j.result?.access_token)return res.status(502).json({message:'Tuya rechazó la autenticación. Código: '+(Number.isInteger(Number(j.code))&&j.code!=null?String(Number(j.code)):'desconocido')+'. HTTP '+r.status+'. Revisa región, credenciales y permisos.'});
 return res.json({message:'Autenticación Tuya correcta. No se han consultado ni controlado dispositivos.'});
 }catch{return res.status(502).json({message:'No se pudo completar la comprobación de conexión'});}
 };
